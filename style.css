@@ -4,6 +4,7 @@
   padding: 0;
 }
 
+
 body {
   font-family: 'Segoe UI', sans-serif;
   background: #0f0c29;
@@ -17,6 +18,17 @@ body {
   text-align: center;
   gap: 24px;
   padding: 40px 20px;
+}
+
+main {
+  flex: 1;                      /* ← ocupa todo el espacio disponible */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;      /* ← centra el contenido verticalmente */
+  gap: 24px;
+  padding: 40px 20px;
+  width: 100%;
 }
 
 h1 {
@@ -147,4 +159,58 @@ h1 {
     transform: translateY(110vh) rotate(720deg);
     opacity: 0;
   }
+}
+
+/* ───── Footer ───── */
+footer {
+  width: 100%;
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.04);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 28px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.footer-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.footer-logo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #6c63ff, #e040fb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.5px;
+}
+.footer-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.footer-tagline {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.3px;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+.footer-links a {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+.footer-copy {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.2);
 }
