@@ -47,27 +47,70 @@ function launchConfetti() {
   }
 }
 
+function saveProgress(stepIndex) {
+  localStorage.setItem('becaProgress', JSON.stringify({ step: stepIndex }));
+}
+
+function loadProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem('becaProgress'));
+    return data ? data.step : -1;
+  } catch {
+    return -1;
+  }
+}
+
+function restoreProgress() {
+  const saved = loadProgress();
+  if (saved < 0) return;
+
+  character.style.transition = 'none';
+  character.style.left = (stops[saved] * getRoadWidth()) + 'px';
+
+  for (let i = 0; i <= saved; i++) {
+    milestones[i].el.classList.add('active');
+  }
+
+  message.textContent = milestones[saved].label;
+  message.style.color = milestones[saved].color;
+
+  if (saved >= 2) {
+    btn.textContent = '🔄 Volver a intentarlo';
+  } else {
+    btn.textContent = '▶ Continuar el camino';
+  }
+}
+
 async function startJourney() {
   btn.disabled = true;
   character.classList.remove('celebrate');
 
-  // Reset
-  milestones.forEach(m => m.el.classList.remove('active'));
-  character.style.transition = 'none';
-  character.style.left = (stops[0] * getRoadWidth()) + 'px';
+  const saved = loadProgress();
+  const startFrom = (saved >= 0 && saved < 2) ? saved + 1 : 0;
 
-  await new Promise(r => setTimeout(r, 50)); // flush reset
-  character.style.transition = 'left 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+  if (!startFrom) {
+    // Reset completo
+    milestones.forEach(m => m.el.classList.remove('active'));
+    character.style.transition = 'none';
+    character.style.left = (stops[0] * getRoadWidth()) + 'px';
+    saveProgress(-1);
 
-  message.textContent = '¡Comenzando el camino...';
-  message.style.color = 'white';
+    await new Promise(r => setTimeout(r, 50)); // flush reset
+    character.style.transition = 'left 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
 
-  await pause(400);
-  await moveTo(0); // Aprendé
-  await pause(600);
-  await moveTo(1); // Progresá
-  await pause(600);
-  await moveTo(2); // Lográ tu Beca
+    message.textContent = '¡Comenzando el camino...';
+    message.style.color = 'white';
+  } else {
+    character.style.transition = 'left 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+    message.textContent = '¡Continuando el camino...';
+    message.style.color = 'white';
+  }
+
+  for (let i = startFrom; i < stops.length; i++) {
+    await pause(i === startFrom ? 400 : 600);
+    saveProgress(i);
+    await moveTo(i);
+  }
 
   // Celebrate
   character.classList.remove('bounce');
@@ -79,6 +122,9 @@ async function startJourney() {
   btn.disabled = false;
   btn.textContent = '🔄 Volver a intentarlo';
 }
+
+// Restaurar progreso guardado al cargar
+restoreProgress();
 
 function pause(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
